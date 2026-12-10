@@ -1,6 +1,6 @@
 import { BrowserRouter } from "react-router-dom";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
-import { About, Contact, Experience, Footer, Hero, Lab, Navbar, ScrollGallery, Tech, Works, StarsCanvas } from './components';
+import { About, Bookshelf, Contact, Experience, Footer, Hero, Lab, Navbar, ScrollGallery, Tech, Works, StarsCanvas } from './components';
 
 const App = () => {
   useSmoothScroll();
@@ -12,6 +12,7 @@ const App = () => {
           <Hero />
         </div>
         <About />
+        <Bookshelf />
         <Experience />
         <Tech />
         <ScrollGallery />

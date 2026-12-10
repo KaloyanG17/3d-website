@@ -278,3 +278,21 @@ html.lenis body {
     transition: none;
   }
 }
+
+/* skill icon tiles bob gently, out of step with each other */
+.skill-float {
+  animation: skill-float 4.5s ease-in-out infinite;
+}
+@keyframes skill-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.skill-float:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-float {
+    animation: none;
+  }
+}

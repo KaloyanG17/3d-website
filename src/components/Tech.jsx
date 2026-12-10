@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 
-import { BallCanvas } from './canvas';
 import { SectionWrapper } from '../hoc';
 import { styles } from '../styles';
 import { skillGroups, technologies } from '../constants';
@@ -23,10 +22,19 @@ const Tech = () => {
       </motion.div>
 
       <div className='mt-10 flex flex-wrap justify-center gap-6 sm:gap-8'>
-        {technologies.map((technology) => (
-          <div className='w-20 h-20 sm:w-24 sm:h-24' key={technology.name} title={technology.name}>
-            <BallCanvas icon={technology.icon} />
-          </div>
+        {technologies.map((technology, i) => (
+          <figure key={technology.name} className='group skill-float flex flex-col items-center gap-2' style={{ animationDelay: `${i * -0.45}s` }}>
+            <div
+              className='grid place-items-center w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-[#915eff]/60 group-hover:shadow-[0_12px_40px_-12px_#915eff]'
+            >
+              <img
+                src={technology.icon}
+                alt=''
+                className={`w-10 h-10 sm:w-12 sm:h-12 object-contain transition-transform duration-300 group-hover:scale-110 ${technology.invert ? 'invert' : ''}`}
+              />
+            </div>
+            <figcaption className='text-[12px] text-secondary group-hover:text-white transition-colors'>{technology.name}</figcaption>
+          </figure>
         ))}
       </div>
 

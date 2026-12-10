@@ -179,15 +179,15 @@ import {
    },
  ];
 
- // The few spinning 3D icons above the skills list. Each is its own WebGL
- // canvas, and browsers allow about 16 at once (hero, globe and stars use 3).
+ // Core tools shown as icon tiles above the skills list. invert: true turns
+ // a black logo white so it shows on the dark tile.
  const technologies = [
    { name: "TypeScript", icon: typescript },
    { name: "JavaScript", icon: javascript },
    { name: "React", icon: reactjs },
    { name: "Node.js", icon: nodejs },
    { name: "PHP", icon: php },
-   { name: "Three.js", icon: threejs },
+   { name: "Three.js", icon: threejs, invert: true },
    { name: "Tailwind CSS", icon: tailwind },
  ];
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
-import { ComputersCanvas } from './canvas';
+import CodeCard from './CodeCard';
 import { github } from '../assets';
 import { GITHUB_USER, LAB_URL, PORTFOLIO_REPOS } from '../constants';
 
@@ -48,7 +48,7 @@ const Hero = () => {
     ref.current.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
 
-  // leaving the hero: copy lifts and fades, the PC eases back
+  // leaving the hero: copy lifts and fades, the code card eases back
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -120]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
@@ -87,7 +87,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-            className='mt-6 text-white font-black tracking-[-0.03em] leading-[1.02] text-[34px] xs:text-[44px] sm:text-[64px] lg:text-[72px]'
+            className='mt-6 text-white font-black tracking-[-0.03em] leading-[1.02] text-[34px] xs:text-[44px] sm:text-[58px] lg:text-[54px] xl:text-[60px]'
           >
             <span className='sr-only'>I build full-stack products, online shops, developer tools, 3D games and interactive worlds for the web.</span>
             <span aria-hidden>
@@ -163,9 +163,9 @@ const Hero = () => {
 
         <motion.div
           style={{ scale: fanScale, y: fanY, opacity: fanOpacity }}
-          className='relative h-[300px] xs:h-[360px] sm:h-[440px] lg:h-[560px] -mx-6 sm:mx-0'
+          className='relative flex items-center justify-center py-10 sm:py-12 lg:py-0'
         >
-          <ComputersCanvas eventSource={ref} />
+          <CodeCard area={ref} />
         </motion.div>
       </div>
 

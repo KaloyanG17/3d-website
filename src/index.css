@@ -296,3 +296,30 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* ---------- Hero code card ---------- */
+.code-font {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.code-font .c-com { color: #6b6a8a; font-style: italic; }
+.code-font .c-key { color: #c792ea; }
+.code-font .c-var { color: #82aaff; }
+.code-font .c-prop { color: #89ddff; }
+.code-font .c-str { color: #c3e88d; }
+.code-font .c-num { color: #f78c6c; }
+.code-font .c-pun { color: #a6accd; }
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.18em;
+  background: #915eff;
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+}

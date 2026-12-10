@@ -4,7 +4,21 @@ import { useTexture } from '@react-three/drei';
 import { easing } from 'maath';
 import * as THREE from 'three';
 
-// Canvas text needs the web font; draw now, and again once fonts are ready,
+const BASE_H = 1.5; // tallest book; others are a touch shorter, like a real shelf
+const BOARD = 0.022; // cover board thickness
+const GAP = 0.012; // space between books on the shelf
+
+// Real-ish thickness from the page count (printers use ~444 pages per inch).
+const thicknessFor = (pages) => THREE.MathUtils.clamp(0.08 + (pages ?? 320) * 0.00045, 0.16, 0.32);
+
+// Slight height variation per title, stable between visits.
+const heightFor = (title) => {
+  let h = 0;
+  for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return BASE_H * (0.88 + ((h % 100) / 100) * 0.12);
+};
+
+// Canvas text needs the web font; draw now and again once fonts are ready,
 // re-uploading the texture so the final text is what shows.
 function canvasTexture(width, height, draw) {
   const c = document.createElement('canvas');
@@ -12,26 +26,21 @@ function canvasTexture(width, height, draw) {
   c.height = height;
   const paint = () => {
     const ctx = c.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 1;
+    ctx.save(); // each paint starts from a clean state (alignment, transform, alpha)
+    ctx.clearRect(0, 0, width, height);
     draw(ctx, c);
+    ctx.restore();
   };
   paint();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
   document.fonts?.ready.then(() => {
     paint();
     t.needsUpdate = true;
   });
   return t;
 }
-
-const H = 1.5; // book height in world units; width follows the cover's aspect
-const PAGES = 6; // loose pages that flip when a book opens
-const BOARD = 0.022; // cover board thickness
-
-// Real-ish thickness from the page count (printers use ~444 pages per inch).
-const thicknessFor = (pages) => THREE.MathUtils.clamp(0.07 + (pages ?? 320) * 0.00042, 0.14, 0.3);
 
 // Average colour of the cover's left edge: the spine is printed in it.
 function edgeColor(image) {
@@ -54,48 +63,32 @@ function edgeColor(image) {
 // Spine: the edge colour with the title and author printed top to bottom.
 function spineTexture(color, title, author) {
   const light = color.r * 0.299 + color.g * 0.587 + color.b * 0.114 > 0.6;
-  const t = canvasTexture(96, 960, (ctx, c) => {
+  return canvasTexture(128, 1024, (ctx, c) => {
     ctx.fillStyle = `#${color.getHexString()}`;
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = light ? '#111' : '#f5f1e8';
-    ctx.translate(c.width / 2, 40);
+    // rounded-spine shading: darker toward both edges
+    const shade = ctx.createLinearGradient(0, 0, c.width, 0);
+    shade.addColorStop(0, 'rgba(0,0,0,0.28)');
+    shade.addColorStop(0.18, 'rgba(0,0,0,0)');
+    shade.addColorStop(0.55, 'rgba(255,255,255,0.06)');
+    shade.addColorStop(0.82, 'rgba(0,0,0,0)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.3)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, c.width, c.height);
+    // thin bands near the head and tail, like a printed jacket
+    ctx.fillStyle = light ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)';
+    ctx.fillRect(0, 36, c.width, 4);
+    ctx.fillRect(0, c.height - 40, c.width, 4);
+    ctx.fillStyle = light ? '#141018' : '#f5f1e8';
+    ctx.translate(c.width / 2, 70);
     ctx.rotate(Math.PI / 2);
     ctx.textBaseline = 'middle';
-    ctx.font = '700 40px Poppins, sans-serif';
-    ctx.fillText(title.toUpperCase(), 0, 0, 640);
-    ctx.globalAlpha = 0.75;
-    ctx.font = '500 28px Poppins, sans-serif';
-    ctx.fillText(author, 690, 0, 220);
-  });
-  t.anisotropy = 8;
-  return t;
-}
-
-// Title page shown on the right once the book is open.
-function titlePageTexture(title, author, accent) {
-  return canvasTexture(512, 768, (ctx, c) => {
-    ctx.fillStyle = '#e8e1d3';
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = `#${accent.getHexString()}`;
-    ctx.fillRect(c.width / 2 - 28, 250, 56, 4);
-    ctx.fillStyle = '#1a1622';
-    ctx.textAlign = 'center';
-    ctx.font = '700 40px Poppins, sans-serif';
-    // wrap the title onto up to three lines
-    const lines = [];
-    let line = '';
-    for (const w of title.split(' ')) {
-      const next = line ? `${line} ${w}` : w;
-      if (ctx.measureText(next).width > 400 && line) {
-        lines.push(line);
-        line = w;
-      } else line = next;
-    }
-    lines.push(line);
-    lines.slice(0, 3).forEach((l, i) => ctx.fillText(l, c.width / 2, 320 + i * 50));
-    ctx.globalAlpha = 0.65;
-    ctx.font = '500 26px Poppins, sans-serif';
-    ctx.fillText(author, c.width / 2, 320 + Math.min(lines.length, 3) * 50 + 40);
+    ctx.font = '700 46px Poppins, sans-serif';
+    ctx.fillText(title.toUpperCase(), 0, 0, 590);
+    ctx.globalAlpha = 0.7;
+    ctx.font = '500 30px Poppins, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(author, 880, 0, 220);
   });
 }
 
@@ -118,77 +111,71 @@ function pageEdgeTexture() {
   return pageEdge;
 }
 
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const ease = (v) => v * v * (3 - 2 * v);
+// Measures each book once its cover has loaded (width follows the cover).
+function useBookSizes(books) {
+  const covers = useTexture(books.map((b) => b.image));
+  return useMemo(
+    () =>
+      books.map((b, i) => {
+        const tex = covers[i];
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        const H = heightFor(b.title);
+        return { cover: tex, H, W: H * (tex.image.width / tex.image.height), T: thicknessFor(b.pages) };
+      }),
+    [books, covers],
+  );
+}
 
-function Book({ book, index, slot, state, onHover, onSelect }) {
-  const cover = useTexture(book.image);
-  cover.colorSpace = THREE.SRGBColorSpace;
-  cover.anisotropy = 8;
-  const W = H * (cover.image.width / cover.image.height);
-  const T = thicknessFor(book.pages);
-
+/**
+ * One book. On the shelf it stands spine-out (turned 90°); picked, it slides
+ * off the shelf and turns to show its front cover.
+ */
+function Book({ book, size, index, home, state, onHover, onSelect }) {
+  const { cover, W, H, T } = size;
   const look = useMemo(() => {
     const color = edgeColor(cover.image);
-    return {
-      color,
-      spine: spineTexture(color, book.title, book.author),
-      inside: color.clone().lerp(new THREE.Color('#e9e2d4'), 0.4),
-      titlePage: titlePageTexture(book.title, book.author, color),
-    };
+    return { color, spine: spineTexture(color, book.title, book.author) };
   }, [cover, book.title, book.author]);
-
-  const root = useRef();
-  const coverHinge = useRef();
-  const pages = useRef([]);
-  const progress = useRef({ open: 0 });
-  const refreshed = useRef(false);
-
-  useFrame((_, dt) => {
-    const g = root.current;
-    if (!g) return;
-    const { mode } = state.current;
-    const selected = state.current.selected === index;
-    const hovered = state.current.hovered === index && state.current.selected === null;
-    const someoneOpen = state.current.selected !== null && !selected;
-
-    const [x, y, z, ry] = slot;
-    const target = selected
-      ? [state.current.openX, 0.1, 1.5, 0]
-      : [x, y + (hovered ? 0.14 : 0) - (someoneOpen ? 5 : 0), z + (hovered ? 0.45 : 0) - (someoneOpen ? 1.2 : 0), ry];
-    easing.damp3(g.position, [target[0], target[1], target[2]], selected ? 0.35 : 0.22, dt);
-    easing.dampE(g.rotation, [0, hovered ? ry * 0.4 : target[3], 0], 0.3, dt);
-
-    // open after the book has travelled most of the way to the front
-    const arrived = selected && g.position.z > 1.2;
-    if (selected && !refreshed.current) {
-      // re-upload the printed title page the first time this book opens
-      look.titlePage.needsUpdate = true;
-      refreshed.current = true;
-    }
-    easing.damp(progress.current, 'open', arrived ? 1 : 0, mode === 'reduced' ? 0.05 : 0.55, dt);
-    const o = progress.current.open;
-    if (coverHinge.current) coverHinge.current.rotation.y = -ease(clamp01(o * 1.8)) * Math.PI * 0.96;
-    pages.current.forEach((p, k) => {
-      if (!p) return;
-      // pages follow the cover one after another; the last two stay on the right
-      const flip = k < PAGES - 2 ? ease(clamp01((o - 0.3 - k * 0.1) / 0.3)) : 0;
-      p.rotation.y = -flip * Math.PI * (0.93 - k * 0.012);
-    });
-  });
 
   const edgeMat = useMemo(() => {
     const t = pageEdgeTexture().clone();
     t.needsUpdate = true;
-    t.repeat.set(1, 4);
+    t.repeat.set(1, 5);
     return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
   }, []);
+
+  const root = useRef();
+
+  useFrame((_, dt) => {
+    const g = root.current;
+    if (!g) return;
+    const s = state.current;
+    const selected = s.selected === index;
+    const hovered = s.hovered === index && s.selected === null;
+    const speed = s.mode === 'reduced' ? 0.04 : 1;
+
+    if (selected) {
+      // off the shelf, facing the viewer
+      easing.damp3(g.position, s.pick, 0.32 * speed, dt);
+      easing.dampE(g.rotation, [-0.04, -0.18, 0.02], 0.38 * speed, dt);
+    } else {
+      // on the shelf; the hovered one slides out toward you
+      easing.damp3(
+        g.position,
+        [s.shelfX + home, -BASE_H / 2 + H / 2 + s.shelfY + (hovered ? 0.04 : 0), hovered ? 0.32 : 0],
+        0.22 * speed,
+        dt,
+      );
+      easing.dampE(g.rotation, [0, Math.PI / 2, 0], 0.28 * speed, dt);
+    }
+  });
 
   return (
     <group
       ref={root}
-      position={[slot[0], slot[1], slot[2]]}
-      rotation={[0, slot[3], 0]}
+      position={[home, -BASE_H / 2 + H / 2, 0]}
+      rotation={[0, Math.PI / 2, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
         onHover(index);
@@ -200,96 +187,107 @@ function Book({ book, index, slot, state, onHover, onSelect }) {
       }}
     >
       {/* back board */}
-      <mesh position={[0, 0, -T / 2 + BOARD / 2]} castShadow>
+      <mesh position={[0, 0, -T / 2 + BOARD / 2]}>
         <boxGeometry args={[W, H, BOARD]} />
         <meshStandardMaterial color={look.color} roughness={0.7} />
       </mesh>
       {/* page block */}
-      <mesh position={[0.01, 0, -0.011]} material={edgeMat}>
-        <boxGeometry args={[W - 0.04, H - 0.05, T - BOARD * 2 - 0.022]} />
+      <mesh position={[0.012, 0, 0]} material={edgeMat}>
+        <boxGeometry args={[W - 0.04, H - 0.05, T - BOARD * 2]} />
       </mesh>
-      {/* spine */}
-      <mesh position={[-W / 2 - BOARD / 2 + 0.001, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+      {/* spine (faces the viewer while the book is on the shelf) */}
+      <mesh position={[-W / 2 - 0.001, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[T, H]} />
-        <meshStandardMaterial map={look.spine} roughness={0.6} />
+        <meshStandardMaterial map={look.spine} roughness={0.55} />
       </mesh>
-      {/* loose pages, hinged at the spine */}
-      {Array.from({ length: PAGES }, (_, k) => (
-        <group key={k} ref={(el) => (pages.current[k] = el)} position={[-W / 2 + 0.01, 0, T / 2 - BOARD - 0.019 + (PAGES - 1 - k) * 0.003]}>
-          <mesh position={[(W - 0.05) / 2, 0, 0]}>
-            <planeGeometry args={[W - 0.05, H - 0.06]} />
-            {k === PAGES - 2 ? (
-              <meshStandardMaterial map={look.titlePage} roughness={0.95} side={THREE.DoubleSide} />
-            ) : (
-              <meshStandardMaterial color={k % 2 ? '#e8e1d3' : '#ded6c6'} roughness={0.95} side={THREE.DoubleSide} />
-            )}
-          </mesh>
-        </group>
-      ))}
-      {/* front cover, hinged at the spine */}
-      <group ref={coverHinge} position={[-W / 2, 0, T / 2 - BOARD / 2]}>
-        <mesh position={[W / 2, 0, 0]}>
-          <boxGeometry args={[W, H, BOARD]} />
-          {/* +x, -x, +y, -y, +z (cover art), -z (inside) */}
-          <meshStandardMaterial attach='material-0' color={look.color} />
-          <meshStandardMaterial attach='material-1' color={look.color} />
-          <meshStandardMaterial attach='material-2' color={look.color} />
-          <meshStandardMaterial attach='material-3' color={look.color} />
-          <meshStandardMaterial attach='material-4' map={cover} roughness={0.55} />
-          <meshStandardMaterial attach='material-5' color={look.inside} roughness={0.9} />
-        </mesh>
-      </group>
+      {/* front board with the cover art */}
+      <mesh position={[0, 0, T / 2 - BOARD / 2]}>
+        <boxGeometry args={[W, H, BOARD]} />
+        <meshStandardMaterial attach='material-0' color={look.color} />
+        <meshStandardMaterial attach='material-1' color={look.color} />
+        <meshStandardMaterial attach='material-2' color={look.color} />
+        <meshStandardMaterial attach='material-3' color={look.color} />
+        <meshStandardMaterial attach='material-4' map={cover} roughness={0.5} />
+        <meshStandardMaterial attach='material-5' color={look.color} />
+      </mesh>
     </group>
   );
 }
 
-// Lays the books out as one angled row on wide screens, two rows on narrow ones.
-function useSlots(count) {
-  const { size } = useThree();
-  return useMemo(() => {
-    const narrow = size.width < 640;
-    if (!narrow) {
-      const gap = 1.42;
-      return Array.from({ length: count }, (_, i) => [(i - (count - 1) / 2) * gap, 0, 0, 0.42]);
-    }
-    const perRow = Math.ceil(count / 2);
-    return Array.from({ length: count }, (_, i) => {
-      const row = Math.floor(i / perRow);
-      const col = i % perRow;
-      return [(col - (perRow - 1) / 2) * 1.15, row === 0 ? 0.95 : -0.95, row === 0 ? -0.4 : 0.4, 0.35];
-    });
-  }, [count, size.width]);
-}
-
 function Scene({ books, state, onHover, onSelect }) {
-  const slots = useSlots(books.length);
+  const sizes = useBookSizes(books);
   const { size, camera } = useThree();
   const narrow = size.width < 640;
-  state.current.openX = narrow ? 0.5 : -0.35;
+
+  // spines side by side, centred on the shelf
+  const { homes, width, depth } = useMemo(() => {
+    let x = 0;
+    const centres = sizes.map((s) => {
+      const c = x + s.T / 2;
+      x += s.T + GAP;
+      return c;
+    });
+    const total = x - GAP;
+    return {
+      homes: centres.map((c) => c - total / 2),
+      width: total,
+      depth: Math.max(...sizes.map((s) => s.W)),
+    };
+  }, [sizes]);
+
+  const plank = useRef();
 
   useFrame((_, dt) => {
-    easing.damp3(camera.position, narrow ? [0, 0.2, 9.5] : [0, 0.35, 7.6], 0.4, dt);
+    const s = state.current;
+    const open = s.selected !== null;
+    // the shelf slides aside so the picked book has the stage
+    s.shelfX = THREE.MathUtils.damp(s.shelfX, open ? (narrow ? 0 : -1.3) : 0, 4, dt);
+    s.shelfY = THREE.MathUtils.damp(s.shelfY, open && narrow ? -1.05 : 0, 4, dt);
+    s.pick = narrow ? [0, 0.55, 1.6] : [0.45, 0.05, 1.2];
+    if (plank.current) plank.current.position.set(s.shelfX, s.shelfY, 0);
+    easing.damp3(camera.position, narrow ? [0, 0.35, 6.4] : [0, 0.3, 4.9], 0.4, dt);
     camera.lookAt(0, 0, 0);
   });
 
   return (
     <>
-      <ambientLight intensity={0.45} />
-      <directionalLight position={[3, 5, 6]} intensity={1.05} />
-      <pointLight position={[-5, 2, 3]} intensity={0.9} color='#915eff' />
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[2.5, 4, 5]} intensity={1.15} />
+      <pointLight position={[-4, 2, 3]} intensity={0.8} color='#915eff' />
+      <group ref={plank}>
+        {/* shelf board */}
+        <mesh position={[0, -BASE_H / 2 - 0.045, 0]}>
+          <boxGeometry args={[width + 0.5, 0.09, depth + 0.25]} />
+          <meshStandardMaterial color='#140f24' roughness={0.7} />
+        </mesh>
+        {/* glowing lip along the front edge */}
+        <mesh position={[0, -BASE_H / 2 - 0.01, (depth + 0.25) / 2 + 0.006]}>
+          <boxGeometry args={[width + 0.5, 0.02, 0.012]} />
+          <meshStandardMaterial color='#915eff' emissive='#915eff' emissiveIntensity={0.6} />
+        </mesh>
+      </group>
       {books.map((book, i) => (
-        <Book key={book.slug} book={book} index={i} slot={slots[i]} state={state} onHover={onHover} onSelect={onSelect} />
+        <Book
+          key={book.slug}
+          book={book}
+          size={sizes[i]}
+          index={i}
+          home={homes[i]}
+          state={state}
+          onHover={onHover}
+          onSelect={onSelect}
+        />
       ))}
     </>
   );
 }
 
 /**
- * A Stripe Press-style row of 3D books. `selected` (index or null) is owned
- * by the page so the HTML panel and list stay in sync with the 3D scene.
+ * A shelf of 3D books, spine-out. `selected` (index or null) is owned by the
+ * page so the HTML panel and list stay in sync with the scene.
  */
 const ShelfCanvas = ({ books, selected, hovered, onHover, onSelect, onClose, active, reducedMotion }) => {
-  const state = useRef({ selected: null, hovered: null, openX: -1.2, mode: 'full' });
+  const state = useRef({ selected: null, hovered: null, shelfX: 0, shelfY: 0, pick: [0, 0, 1.3], mode: 'full' });
   state.current.selected = selected;
   state.current.hovered = hovered;
   state.current.mode = reducedMotion ? 'reduced' : 'full';
@@ -298,7 +296,7 @@ const ShelfCanvas = ({ books, selected, hovered, onHover, onSelect, onClose, act
     <Canvas
       dpr={[1, 1.75]}
       frameloop={active ? 'always' : 'never'}
-      camera={{ position: [0, 0.35, 7.6], fov: 30 }}
+      camera={{ position: [0, 0.3, 4.9], fov: 30 }}
       gl={{ antialias: true, alpha: true }}
       onPointerMissed={onClose}
       style={{ cursor: hovered !== null && selected === null ? 'pointer' : 'auto' }}

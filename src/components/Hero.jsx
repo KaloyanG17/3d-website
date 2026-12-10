@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
-import { ShowcaseCanvas } from './canvas';
+import { ComputersCanvas } from './canvas';
 import { github } from '../assets';
-import { GITHUB_USER, LAB_URL, PORTFOLIO_REPOS, projectOverrides } from '../constants';
+import { GITHUB_USER, LAB_URL, PORTFOLIO_REPOS } from '../constants';
 
 // What I build, cycling in the headline.
 const WORDS = ['full-stack products', 'online shops', 'developer tools', '3D games', 'interactive worlds'];
@@ -13,12 +13,6 @@ const MARQUEE = [
   'TypeScript', 'React', 'Next.js', 'Node.js', 'PHP', 'PostgreSQL', 'MySQL', 'Supabase',
   'Stripe', 'NestJS', 'Vue', 'Nuxt', 'Tailwind CSS', 'Three.js', 'REST APIs', 'WebSockets', 'Vercel',
 ];
-
-// The covers in the 3D fan, front to back.
-const SHOWCASE = ['hexbound', 'kokolina', 'pdf-studio', 'shiplog', 'iphonePorfolio'].map((repo) => ({
-  repo,
-  ...projectOverrides[repo],
-}));
 
 // All words share one grid cell; CSS cross-fades the active one in. Sturdier
 // than mount/unmount animations, and the widest word sets the width.
@@ -46,9 +40,6 @@ const RotatingWord = () => {
 
 const Hero = () => {
   const ref = useRef(null);
-  const [active, setActive] = useState(0);
-  const onActive = useCallback((i) => setActive(i), []);
-  const onSelect = useCallback(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }), []);
 
   // spotlight that follows the pointer across the hero
   const onMove = (e) => {
@@ -57,15 +48,13 @@ const Hero = () => {
     ref.current.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
 
-  // leaving the hero: copy lifts and fades, the 3D fan eases back
+  // leaving the hero: copy lifts and fades, the PC eases back
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -120]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
   const fanScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
   const fanY = useTransform(scrollYProgress, [0, 1], [0, 90]);
   const fanOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.1]);
-
-  const shown = SHOWCASE[active] ?? SHOWCASE[0];
 
   return (
     <section
@@ -176,22 +165,7 @@ const Hero = () => {
           style={{ scale: fanScale, y: fanY, opacity: fanOpacity }}
           className='relative h-[300px] xs:h-[360px] sm:h-[440px] lg:h-[560px] -mx-6 sm:mx-0'
         >
-          <ShowcaseCanvas items={SHOWCASE} onActive={onActive} onSelect={onSelect} eventSource={ref} />
-          <div className='pointer-events-none absolute bottom-1 left-6 sm:left-2 right-6 flex items-center justify-between text-[13px]'>
-            <AnimatePresence mode='wait'>
-              <motion.p
-                key={shown.name}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3 }}
-                className='text-white/85'
-              >
-                <span className='text-secondary'>{shown.kind} ·</span> {shown.name}
-              </motion.p>
-            </AnimatePresence>
-            <span className='hidden sm:inline text-secondary/80'>Hover a card · click to see projects</span>
-          </div>
+          <ComputersCanvas eventSource={ref} />
         </motion.div>
       </div>
 

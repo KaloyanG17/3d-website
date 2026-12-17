@@ -6,7 +6,7 @@ const App = () => {
   useSmoothScroll();
   return (
     <BrowserRouter>
-      <div className="relative z-0 bg-primary">
+      <div className="relative z-0 bg-primary overflow-x-clip">
         <div>
           <Navbar />
           <Hero />

@@ -58,14 +58,30 @@ const Bookshelf = () => {
         Books that shaped how I work and think. Pick one off the shelf.
       </motion.p>
 
+      {/* full-bleed blueprint sheet */}
       <motion.div
         ref={wrap}
         variants={fadeIn('up', 'spring', 0.15, 0.75)}
-        className='relative mt-8 rounded-[24px] border border-white/10 bg-gradient-to-b from-tertiary/70 to-primary overflow-hidden'
+        className='blueprint relative mt-8 w-screen ml-[calc(50%-50vw)] border-y border-[#cfe2ff]/20 overflow-hidden'
       >
-        <div aria-hidden className='h-[460px] sm:h-[480px] lg:h-[520px]'>
+        <div className='relative h-[330px] sm:h-[340px] lg:h-[380px]'>
+        {/* drawing frame and title block */}
+        <div aria-hidden className='pointer-events-none absolute inset-x-3 top-3 bottom-0 sm:inset-x-5 sm:top-5 border border-[#cfe2ff]/25' />
+        <p aria-hidden className='pointer-events-none absolute left-6 top-5 sm:left-9 sm:top-8 code-font text-[10px] sm:text-[11px] tracking-[0.18em] text-[#cfe2ff]/70'>
+          FIG. 01 — READING LIST · SPINE ELEVATION
+        </p>
+        <div
+          aria-hidden
+          className='pointer-events-none absolute right-3 top-3 sm:right-5 sm:top-5 hidden lg:grid grid-cols-[auto_auto] border-l border-b border-[#cfe2ff]/25 code-font text-[10px] tracking-[0.14em] text-[#cfe2ff]/70'
+        >
+          <span className='px-3 py-1.5 border-r border-b border-[#cfe2ff]/25'>DWG KG-SHELF-01</span>
+          <span className='px-3 py-1.5 border-b border-[#cfe2ff]/25'>REV C</span>
+          <span className='px-3 py-1.5 border-r border-[#cfe2ff]/25'>SCALE NTS</span>
+          <span className='px-3 py-1.5'>SHEET 1/1</span>
+        </div>
+
           {near && (
-            <Suspense fallback={<div className='h-full grid place-items-center text-secondary text-[14px]'>Loading the shelf…</div>}>
+            <Suspense fallback={<div className='h-full grid place-items-center code-font text-[#cfe2ff]/70 text-[12px] tracking-[0.18em]'>DRAWING…</div>}>
               <ShelfCanvas
                 books={books}
                 selected={selected}
@@ -80,40 +96,42 @@ const Bookshelf = () => {
           )}
         </div>
 
-        {/* details for the open book: over the shelf on wide screens, below it on phones */}
+        {/* details for the open book: beside it on wide screens (opposite side), below on phones */}
         <AnimatePresence>
           {book && (
             <motion.aside
               key={book.slug}
               role='dialog'
               aria-label={`${book.title} by ${book.author}`}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0, transition: { delay: reduced ? 0 : 0.6, duration: 0.4 } }}
-              exit={{ opacity: 0, x: 24, transition: { duration: 0.2 } }}
-              className='lg:absolute lg:right-6 lg:top-1/2 lg:-translate-y-1/2 lg:w-[340px] m-4 lg:m-0 rounded-2xl border border-white/10 bg-primary/85 backdrop-blur p-6'
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: reduced ? 0 : 0.5, duration: 0.35 } }}
+              exit={{ opacity: 0, y: 12, transition: { duration: 0.2 } }}
+              className={`lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:w-[330px] ${
+                selected >= books.length / 2 ? 'lg:left-[7%]' : 'lg:right-[7%]'
+              } mx-4 mb-4 lg:m-0 border border-[#cfe2ff]/35 bg-[#0b1c38]/90 backdrop-blur p-5`}
             >
-              <p className='text-[12px] uppercase tracking-[0.16em] text-[#915eff] font-semibold'>
-                {[book.year, book.pages && `${book.pages} pages`].filter(Boolean).join(' · ')}
+              <p className='code-font text-[11px] tracking-[0.16em] text-[#cfe2ff]/70'>
+                {String(selected + 1).padStart(2, '0')} / {[book.year, book.pages && `${book.pages} PP`].filter(Boolean).join(' · ')}
               </p>
-              <h3 className='mt-2 text-white text-[24px] font-black leading-tight'>{book.title}</h3>
-              <p className='mt-1 text-secondary text-[15px]'>{book.author}</p>
-              {book.note && <p className='mt-4 text-white/85 text-[15px] leading-[25px]'>{book.note}</p>}
-              <div className='mt-5 flex flex-wrap gap-3'>
+              <h3 className='mt-2 text-white text-[22px] font-black leading-tight'>{book.title}</h3>
+              <p className='mt-1 text-[#cfe2ff]/75 text-[14px]'>{book.author}</p>
+              {book.note && <p className='mt-3 text-white/85 text-[14px] leading-[23px]'>{book.note}</p>}
+              <div className='mt-4 flex flex-wrap gap-2'>
                 {book.openLibrary && (
                   <a
                     href={book.openLibrary}
                     target='_blank'
                     rel='noreferrer'
-                    className='rounded-full bg-[#915eff] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#a57bff] transition-colors'
+                    className='code-font bg-[#cfe2ff] px-3 py-1.5 text-[12px] font-semibold text-[#0b1c38] hover:bg-white transition-colors'
                   >
-                    About this book ↗
+                    ABOUT THIS BOOK ↗
                   </a>
                 )}
                 <button
                   onClick={() => setSelected(null)}
-                  className='rounded-full border border-white/20 px-4 py-2 text-[13px] text-white/90 hover:border-white/50 transition-colors'
+                  className='code-font border border-[#cfe2ff]/40 px-3 py-1.5 text-[12px] text-[#cfe2ff] hover:border-[#cfe2ff] transition-colors'
                 >
-                  Close <span className='text-secondary'>Esc</span>
+                  CLOSE · ESC
                 </button>
               </div>
             </motion.aside>
@@ -121,7 +139,7 @@ const Bookshelf = () => {
         </AnimatePresence>
 
         {/* the same books as buttons: keyboard, screen readers and a quick picker on phones */}
-        <ul className='relative flex flex-wrap gap-2 border-t border-white/10 px-4 py-4'>
+        <ul className='relative flex flex-wrap justify-center gap-2 border-t border-[#cfe2ff]/20 px-4 py-3'>
           {books.map((b, i) => (
             <li key={b.slug}>
               <button
@@ -129,11 +147,13 @@ const Bookshelf = () => {
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
                 aria-pressed={selected === i}
-                className={`rounded-full px-3 py-1.5 text-[13px] transition-colors ${
-                  selected === i ? 'bg-[#915eff] text-white' : 'bg-white/[0.06] text-white/80 hover:bg-white/[0.12]'
+                className={`code-font border px-2.5 py-1 text-[11px] tracking-[0.06em] transition-colors ${
+                  selected === i
+                    ? 'border-[#cfe2ff] bg-[#cfe2ff] text-[#0b1c38]'
+                    : 'border-[#cfe2ff]/25 text-[#cfe2ff]/85 hover:border-[#cfe2ff]/70'
                 }`}
               >
-                {b.title}
+                <span className='opacity-60'>{String(i + 1).padStart(2, '0')}</span> {b.title}
               </button>
             </li>
           ))}

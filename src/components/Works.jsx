@@ -25,16 +25,18 @@ const ProjectLinks = ({ name, demo_link, source_code_link, deck, size = 'sm' }) 
           {isExternal(demo_link) ? 'Live demo ↗' : 'Open →'}
         </a>
       )}
-      <a
-        href={source_code_link}
-        target='_blank'
-        rel='noreferrer'
-        aria-label={`${name} source code on GitHub`}
-        className={`${pad} rounded-full border border-white/15 text-white/90 font-medium hover:border-white/40 hover:text-white transition-colors inline-flex items-center gap-2`}
-      >
-        <img src={github} alt='' className='w-4 h-4 object-contain' />
-        Code
-      </a>
+      {source_code_link && (
+        <a
+          href={source_code_link}
+          target='_blank'
+          rel='noreferrer'
+          aria-label={`${name} source code on GitHub`}
+          className={`${pad} rounded-full border border-white/15 text-white/90 font-medium hover:border-white/40 hover:text-white transition-colors inline-flex items-center gap-2`}
+        >
+          <img src={github} alt='' className='w-4 h-4 object-contain' />
+          Code
+        </a>
+      )}
       {deck && (
         <a
           href={deck}
@@ -87,7 +89,7 @@ const StackCard = ({ project, index, total, progress }) => {
       >
         <div className='relative overflow-hidden bg-tertiary rounded-[25px] p-4 sm:p-6 grid lg:grid-cols-[1.35fr_1fr] gap-5 lg:gap-8 items-center'>
           <a
-            href={project.demo_link ?? project.source_code_link}
+            href={project.demo_link ?? project.source_code_link ?? undefined}
             {...(isExternal(project.demo_link ?? project.source_code_link) ? { target: '_blank', rel: 'noreferrer' } : {})}
             className='relative block overflow-hidden rounded-2xl aspect-[2/1]'
             aria-label={`Open ${project.name}`}
@@ -134,7 +136,7 @@ const ProjectStack = ({ projects }) => {
     <div ref={container} className='relative mt-6'>
       {projects.map((project, index) => (
         <StackCard
-          key={project.source_code_link}
+          key={project.name}
           project={project}
           index={index}
           total={projects.length}

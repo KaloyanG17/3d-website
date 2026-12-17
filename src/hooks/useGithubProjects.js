@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { GITHUB_USER, PORTFOLIO_REPOS, projectOverrides, projects as fallbackProjects } from "../constants";
 
+// Private repos aren't in GitHub's public list: show them from the hand-written
+// entry instead, without a link to the code.
+const fallbackFor = (name) => fallbackProjects[PORTFOLIO_REPOS.indexOf(name)];
+
 // The projects section lists the repos named in PORTFOLIO_REPOS (constants),
 // in that order, using live details from GitHub: description, topics, link
 // to the code and the repo's website as the live demo. Curated text and
@@ -8,7 +12,7 @@ import { GITHUB_USER, PORTFOLIO_REPOS, projectOverrides, projects as fallbackPro
 // The hand-written list is shown while loading, and if GitHub can't be
 // reached (e.g. its 60 requests/hour limit for visitors).
 
-const CACHE_KEY = "portfolio-projects-v5";
+const CACHE_KEY = "portfolio-projects-v6";
 const CACHE_MS = 60 * 60 * 1000;
 const TAG_COLORS = ["blue-text-gradient", "green-text-gradient", "pink-text-gradient"];
 
@@ -59,9 +63,11 @@ export function useGithubProjects() {
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then((repos) => {
         const byName = new Map(repos.map((repo) => [repo.name.toLowerCase(), repo]));
-        const chosen = PORTFOLIO_REPOS.map((name) => byName.get(name.toLowerCase()))
-          .filter(Boolean)
-          .map(toProject);
+        const chosen = PORTFOLIO_REPOS.map((name) => {
+          const repo = byName.get(name.toLowerCase());
+          if (repo) return toProject(repo);
+          return projectOverrides[name]?.private ? fallbackFor(name) : null;
+        }).filter(Boolean);
         if (chosen.length === 0) return;
         try {
           sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), projects: chosen }));

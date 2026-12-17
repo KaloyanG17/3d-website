@@ -258,22 +258,25 @@ import {
  // tags or a cover image. Repos without an entry use their GitHub details.
  export const projectOverrides = {
    "apex-motorsport": {
-    name: "Apex Motorsport",
-    kind: "Full-stack",
-    description:
-      "F1, F2 and F3 news from 15 publisher feeds, de-duplicated and tagged by driver, team and race, next to results, standings, live timing and a 3D garage. Built in two days with a team of 8 coordinated AI agents.",
-    tags: ["Next.js", "Prisma", "Postgres"],
-    image: apexMotorsport,
-    demo_link: "https://apex-motorsport-kg.vercel.app",
-    deck: "https://github.com/KaloyanG17/apex-motorsport/blob/main/docs/deck.pdf",
-  },
-  kokolina: {
+     name: "Apex Motorsport",
+     kind: "Full-stack",
+     description:
+       "F1, F2 and F3 news from 15 publisher feeds, de-duplicated and tagged by driver, team and race, next to results, standings, live timing and a 3D garage. Built in two days with a team of 8 coordinated AI agents.",
+     tags: ["Next.js", "Prisma", "Postgres"],
+     image: apexMotorsport,
+     demo_link: "https://apex-motorsport-kg.vercel.app",
+     deck: "https://github.com/KaloyanG17/apex-motorsport/blob/main/docs/deck.pdf",
+   },
+   kokolina: {
      name: "Kokolina",
      kind: "E-commerce",
      description:
        "A bilingual (Bulgarian / English) denim shop I designed and built end to end: Stripe checkout with signed, idempotent webhooks, per-size stock, refunds, order emails and an admin dashboard.",
      tags: ["Next.js", "Supabase", "Stripe"],
      image: kokolina,
+     demo_link: "https://kokolina.vercel.app",
+     // client work: the repo is private, so the card has no Code button
+     private: true,
    },
    "pdf-studio": {
      name: "PDF Studio",
@@ -307,6 +310,7 @@ import {
        "A smart-home wall panel for a 2013 iPad stuck on iOS 12: Govee lights that pulse to Spotify, weather and uptime, all in plain ES5 with Vercel Functions and Supabase.",
      tags: ["JavaScript", "Vercel", "Supabase"],
      image: ipadDashboard,
+     deck: "https://github.com/KaloyanG17/ipad-dashboard/blob/main/docs/deck.pdf",
    },
    "Simulated-Motorsport": {
      name: "Simulated Motorsport",
@@ -337,11 +341,11 @@ import {
    "Simulated-Motorsport": "https://simulated-motorsport.vercel.app",
  };
  const projects = PORTFOLIO_REPOS.map((repo) => {
-   const { tags, demo_link, ...rest } = projectOverrides[repo];
+   const { tags, demo_link, private: closed, ...rest } = projectOverrides[repo];
    return {
      ...rest,
      tags: tags.map((name, i) => ({ name, color: TAG_COLORS[i % TAG_COLORS.length] })),
-     source_code_link: `https://github.com/${GITHUB_USER}/${repo}`,
+     source_code_link: closed ? null : `https://github.com/${GITHUB_USER}/${repo}`,
      demo_link: demo_link ?? DEMOS[repo] ?? null,
    };
  });

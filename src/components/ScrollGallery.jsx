@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
-import { grandPrix, hexbound, ipadDashboard, kokolina, labCover, pdfStudio, shiplog, simulatedMotorsport } from '../assets';
+import { apexMotorsport, grandPrix, ipadDashboard, kokolina, labCover, pdfStudio, shiplog, simulatedMotorsport } from '../assets';
 
 const rowA = [
-  { src: hexbound, name: 'Hexbound' },
+  { src: apexMotorsport, name: 'Apex Motorsport' },
   { src: kokolina, name: 'Kokolina' },
   { src: pdfStudio, name: 'PDF Studio' },
   { src: shiplog, name: 'Shiplog' },

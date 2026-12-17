@@ -11,7 +11,7 @@ import { fadeIn, textVariant } from '../utils/motion';
 const isExternal = (href) => /^https?:/.test(href);
 
 // Live demo and source buttons, shared by the featured card and the grid.
-const ProjectLinks = ({ name, demo_link, source_code_link, size = 'sm' }) => {
+const ProjectLinks = ({ name, demo_link, source_code_link, deck, size = 'sm' }) => {
   const pad = size === 'lg' ? 'px-5 py-3 text-[15px]' : 'px-4 py-2 text-[13px]';
   return (
     <div className='flex flex-wrap gap-3'>
@@ -35,6 +35,17 @@ const ProjectLinks = ({ name, demo_link, source_code_link, size = 'sm' }) => {
         <img src={github} alt='' className='w-4 h-4 object-contain' />
         Code
       </a>
+      {deck && (
+        <a
+          href={deck}
+          target='_blank'
+          rel='noreferrer'
+          aria-label={`${name} slide deck (PDF)`}
+          className={`${pad} rounded-full border border-white/15 text-white/90 font-medium hover:border-white/40 hover:text-white transition-colors`}
+        >
+          Deck · PDF ↗
+        </a>
+      )}
     </div>
   );
 };

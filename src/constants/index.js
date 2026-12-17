@@ -23,7 +23,7 @@ import {
    spotify,
    shiplog,
    simulatedMotorsport,
-   hexbound,
+   apexMotorsport,
    kokolina,
    pdfStudio,
    grandPrix,
@@ -70,7 +70,7 @@ import {
  // edit this list: add a repo name, remove one, reorder.
  export const GITHUB_USER = "KaloyanG17";
  export const PORTFOLIO_REPOS = [
-   "hexbound",
+   "apex-motorsport",
    "kokolina",
    "pdf-studio",
    "shiplog",
@@ -124,7 +124,7 @@ import {
      blurb: "Real-time 3D in the browser: games, simulations and interactive pieces in Three.js.",
      stack: ["Three.js", "React Three Fiber", "TypeScript"],
      proof: [
-       { name: "Hexbound", href: "#projects" },
+       { name: "Simulated Motorsport", href: "#projects" },
        { name: "The Lab", href: LAB_URL },
      ],
    },
@@ -257,16 +257,17 @@ import {
  // Curated details for repos shown from GitHub: a better name, description,
  // tags or a cover image. Repos without an entry use their GitHub details.
  export const projectOverrides = {
-   hexbound: {
-     name: "Hexbound",
-     kind: "Game",
-     description:
-       "An auto-battler with an original cast of 30 characters: buy units, place them on a hex board and watch them fight. The whole game runs on one deterministic TypeScript core, tested with Vitest, so it can move to a PvP server next.",
-     tags: ["TypeScript", "Three.js", "Next.js", "Vitest"],
-     image: hexbound,
-     demo_link: "https://hexbound-six.vercel.app",
-   },
-   kokolina: {
+   "apex-motorsport": {
+    name: "Apex Motorsport",
+    kind: "Full-stack",
+    description:
+      "F1, F2 and F3 news from 15 publisher feeds, de-duplicated and tagged by driver, team and race, next to results, standings, live timing and a 3D garage. Built in two days with a team of 8 coordinated AI agents.",
+    tags: ["Next.js", "Prisma", "Postgres"],
+    image: apexMotorsport,
+    demo_link: "https://apex-motorsport-kg.vercel.app",
+    deck: "https://github.com/KaloyanG17/apex-motorsport/blob/main/docs/deck.pdf",
+  },
+  kokolina: {
      name: "Kokolina",
      kind: "E-commerce",
      description:

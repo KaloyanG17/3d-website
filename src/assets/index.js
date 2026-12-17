@@ -41,7 +41,7 @@ import website from "./website.png";
 // Project covers: each repo's docs/cover.jpg, resized for the web.
 import shiplog from "./projects/shiplog.jpg";
 import simulatedMotorsport from "./projects/simulated-motorsport.jpg";
-import hexbound from "./projects/hexbound.jpg";
+import apexMotorsport from "./projects/apex-motorsport.jpg";
 import kokolina from "./projects/kokolina.jpg";
 import pdfStudio from "./projects/pdf-studio.jpg";
 import grandPrix from "./projects/iphoneporfolio.jpg";
@@ -88,7 +88,7 @@ export {
   website,
   shiplog,
   simulatedMotorsport,
-  hexbound,
+  apexMotorsport,
   kokolina,
   pdfStudio,
   grandPrix,

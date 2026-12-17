@@ -68,7 +68,7 @@ const Bookshelf = () => {
         {/* drawing frame and title block */}
         <div aria-hidden className='pointer-events-none absolute inset-x-3 top-3 bottom-0 sm:inset-x-5 sm:top-5 border border-[#2f5bd3]/25' />
         <p aria-hidden className='pointer-events-none absolute left-6 top-5 sm:left-9 sm:top-8 code-font text-[10px] sm:text-[11px] tracking-[0.18em] text-[#2f5bd3]/70'>
-          FIG. 01 — READING LIST · SPINE ELEVATION
+          FIG. 01 — READING LIST<span className='hidden sm:inline'> · SPINE ELEVATION</span>
         </p>
         <div
           aria-hidden

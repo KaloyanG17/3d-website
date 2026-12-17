@@ -39,7 +39,7 @@ const Lab = () => {
           </h3>
           <p className='text-secondary text-[16px] leading-[27px] max-w-md'>
             A separate corner of the site where I build playful experiments with care for motion and finish.
-            First up: an honest 3D shell game.
+            Inside: an honest 3D shell game and a bookshelf of what I read.
           </p>
           <span className='mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#ff3b1f] px-5 py-3 text-[15px] font-semibold text-white'>
             Enter the Lab

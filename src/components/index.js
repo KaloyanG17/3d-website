@@ -9,7 +9,6 @@ import Contact from './Contact';
 import Lab from './Lab';
 import Footer from './Footer';
 import ScrollGallery from './ScrollGallery';
-import Bookshelf from './Bookshelf';
 
 export {
   Hero,
@@ -22,7 +21,6 @@ export {
   Lab,
   Footer,
   ScrollGallery,
-  Bookshelf,
   EarthCanvas, 
   StarsCanvas
 }

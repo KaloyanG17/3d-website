@@ -4,11 +4,11 @@ import { useTexture } from '@react-three/drei';
 import { easing } from 'maath';
 import * as THREE from 'three';
 
-// Blueprint palette: navy paper, pale-blue ink.
-export const PAPER = '#0b1c38';
-const INK = '#cfe2ff';
+// Drawing palette: white paper, blue ink. The books themselves are real.
+const INK = '#2f5bd3';
 const FONT = '"JetBrains Mono", ui-monospace, monospace';
 
+const BOARD = 0.022; // cover board thickness
 const BASE_H = 1.5; // tallest book; others are a touch shorter, like a real shelf
 const FOV = 18; // long lens: close to a flat elevation drawing
 const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
@@ -60,26 +60,86 @@ function label(text, { size = 40, weight = 500, align = 'left', color = INK } = 
   return { tex, aspect: w / h };
 }
 
-// Spine drawn like a technical sketch: outline bands and the title, no fill.
-function spineTexture(title, author) {
+// Average colour of the cover's left edge: the spine is printed in it.
+function edgeColor(image) {
+  const c = document.createElement('canvas');
+  c.width = 8;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(image, 0, 0, Math.max(2, image.width * 0.05), image.height, 0, 0, 8, 64);
+  const d = ctx.getImageData(0, 0, 8, 64).data;
+  let r = 0, g = 0, b = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    r += d[i];
+    g += d[i + 1];
+    b += d[i + 2];
+  }
+  const n = d.length / 4;
+  return new THREE.Color(r / n / 255, g / n / 255, b / n / 255);
+}
+
+// Spine: the edge colour with the title and author printed top to bottom.
+function spineTexture(color, title, author) {
+  const light = color.r * 0.299 + color.g * 0.587 + color.b * 0.114 > 0.6;
   return canvasTexture(128, 1024, (ctx, c) => {
-    ctx.strokeStyle = INK;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(18, 40, c.width - 36, 3);
-    ctx.strokeRect(18, c.height - 44, c.width - 36, 3);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = INK;
-    ctx.translate(c.width / 2, 74);
+    ctx.fillStyle = `#${color.getHexString()}`;
+    ctx.fillRect(0, 0, c.width, c.height);
+    const shade = ctx.createLinearGradient(0, 0, c.width, 0);
+    shade.addColorStop(0, 'rgba(0,0,0,0.28)');
+    shade.addColorStop(0.18, 'rgba(0,0,0,0)');
+    shade.addColorStop(0.55, 'rgba(255,255,255,0.06)');
+    shade.addColorStop(0.82, 'rgba(0,0,0,0)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.3)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = light ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.14)';
+    ctx.fillRect(0, 36, c.width, 4);
+    ctx.fillRect(0, c.height - 40, c.width, 4);
+    ctx.fillStyle = light ? '#141018' : '#f5f1e8';
+    ctx.translate(c.width / 2, 70);
     ctx.rotate(Math.PI / 2);
     ctx.textBaseline = 'middle';
-    ctx.font = `600 40px ${FONT}`;
-    ctx.fillText(title.toUpperCase(), 0, 0, 600);
-    ctx.globalAlpha = 0.6;
-    ctx.font = `400 28px ${FONT}`;
+    ctx.font = '700 46px Poppins, sans-serif';
+    ctx.fillText(title.toUpperCase(), 0, 0, 590);
+    ctx.globalAlpha = 0.7;
+    ctx.font = '500 30px Poppins, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(author, 876, 0, 230);
+    ctx.fillText(author, 880, 0, 220);
   });
+}
+
+// Fine horizontal lines for the page edges.
+let pageEdge;
+function pageEdgeTexture() {
+  if (pageEdge) return pageEdge;
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ece6d8';
+  ctx.fillRect(0, 0, 4, 256);
+  for (let y = 0; y < 256; y += 3) {
+    ctx.fillStyle = y % 6 ? 'rgba(120,110,95,0.10)' : 'rgba(120,110,95,0.18)';
+    ctx.fillRect(0, y, 4, 1);
+  }
+  pageEdge = new THREE.CanvasTexture(c);
+  pageEdge.wrapS = pageEdge.wrapT = THREE.RepeatWrapping;
+  return pageEdge;
+}
+
+// Soft drop shadow, shared by every book: a blurred rectangle.
+let shadowTex;
+function shadowTexture() {
+  if (shadowTex) return shadowTex;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.filter = 'blur(14px)';
+  ctx.fillStyle = 'rgba(11,21,48,0.55)';
+  ctx.fillRect(30, 30, 68, 452);
+  shadowTex = new THREE.CanvasTexture(c);
+  return shadowTex;
 }
 
 // Plain line segments from a flat [x1,y1,z1,x2,y2,z2,...] list.
@@ -106,13 +166,21 @@ function useBookSizes(books) {
 }
 
 /**
- * One book as a wireframe. On the shelf it stands spine-out; picked, it comes
- * forward and turns to show its real cover, the only colour in the drawing.
+ * One real book on the drawing. On the shelf it stands spine-out; picked, it
+ * comes forward and turns to show its front cover.
  */
 function Book({ book, size, index, home, labelW, state, onHover, onSelect }) {
   const { cover, W, H, T } = size;
-  const spine = useMemo(() => spineTexture(book.title, book.author), [book.title, book.author]);
-  const edges = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, T)), [W, H, T]);
+  const look = useMemo(() => {
+    const color = edgeColor(cover.image);
+    return { color, spine: spineTexture(color, book.title, book.author) };
+  }, [cover, book.title, book.author]);
+  const edgeMat = useMemo(() => {
+    const t = pageEdgeTexture().clone();
+    t.needsUpdate = true;
+    t.repeat.set(1, 5);
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
+  }, []);
   const num = String(index + 1).padStart(2, '0');
   const tag = useMemo(() => {
     const wide = labelW > 0.9;
@@ -126,16 +194,13 @@ function Book({ book, size, index, home, labelW, state, onHover, onSelect }) {
   }, [num, book.title, book.pages, book.year, labelW]);
 
   const root = useRef();
-  const lineMat = useRef();
-  const coverMat = useRef();
-  const fillMat = useRef();
+  const shadowMat = useRef();
 
   useFrame((_, dt) => {
     const g = root.current;
     if (!g) return;
     const s = state.current;
     const selected = s.selected === index;
-    const other = s.selected !== null && !selected;
     const hovered = s.hovered === index && s.selected === null;
     const speed = s.mode === 'reduced' ? 0.04 : 1;
 
@@ -146,9 +211,7 @@ function Book({ book, size, index, home, labelW, state, onHover, onSelect }) {
       easing.damp3(g.position, [home, -BASE_H / 2 + H / 2 + (hovered ? 0.04 : 0), hovered ? 0.3 : 0], 0.22 * speed, dt);
       easing.dampE(g.rotation, [0, Math.PI / 2, 0], 0.28 * speed, dt);
     }
-    easing.damp(lineMat.current, 'opacity', other ? 0.25 : hovered || selected ? 1 : 0.75, 0.2, dt);
-    easing.damp(coverMat.current, 'opacity', selected ? 1 : 0, 0.3, dt);
-    easing.damp(fillMat.current, 'opacity', other ? 0.6 : 0.92, 0.2, dt);
+    easing.damp(shadowMat.current, 'opacity', selected ? 0 : hovered ? 0.6 : 1, 0.2, dt);
   });
 
   const select = (e) => {
@@ -169,35 +232,37 @@ function Book({ book, size, index, home, labelW, state, onHover, onSelect }) {
         onPointerOut={() => onHover(null)}
         onClick={select}
       >
-        {/* paper-coloured body so hidden lines stay hidden */}
-        <mesh>
-          <boxGeometry args={[W, H, T]} />
-          <meshBasicMaterial ref={fillMat} color={PAPER} transparent polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
+        {/* back board */}
+        <mesh position={[0, 0, -T / 2 + BOARD / 2]}>
+          <boxGeometry args={[W, H, BOARD]} />
+          <meshStandardMaterial color={look.color} roughness={0.7} />
         </mesh>
-        <lineSegments geometry={edges}>
-          <lineBasicMaterial ref={lineMat} color={INK} transparent />
-        </lineSegments>
-        {/* page block hint on the fore-edge */}
-        <lineSegments
-          geometry={useMemo(
-            () =>
-              segments([-W / 2 + 0.03, -H / 2 + 0.03, T / 2 - 0.02, -W / 2 + 0.03, H / 2 - 0.03, T / 2 - 0.02]),
-            [W, H, T],
-          )}
-        >
-          <lineBasicMaterial color={INK} transparent opacity={0.25} />
-        </lineSegments>
+        {/* page block */}
+        <mesh position={[0.012, 0, 0]} material={edgeMat}>
+          <boxGeometry args={[W - 0.04, H - 0.05, T - BOARD * 2]} />
+        </mesh>
         {/* spine (faces the viewer while the book is on the shelf) */}
-        <mesh position={[-W / 2 - 0.002, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <mesh position={[-W / 2 - 0.001, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
           <planeGeometry args={[T, H]} />
-          <meshBasicMaterial map={spine} transparent />
+          <meshStandardMaterial map={look.spine} roughness={0.55} />
         </mesh>
-        {/* the real cover, faded in when picked */}
-        <mesh position={[0, 0, T / 2 + 0.002]}>
-          <planeGeometry args={[W, H]} />
-          <meshBasicMaterial ref={coverMat} map={cover} transparent opacity={0} toneMapped={false} />
+        {/* front board with the cover art */}
+        <mesh position={[0, 0, T / 2 - BOARD / 2]}>
+          <boxGeometry args={[W, H, BOARD]} />
+          <meshStandardMaterial attach='material-0' color={look.color} />
+          <meshStandardMaterial attach='material-1' color={look.color} />
+          <meshStandardMaterial attach='material-2' color={look.color} />
+          <meshStandardMaterial attach='material-3' color={look.color} />
+          <meshStandardMaterial attach='material-4' map={cover} roughness={0.5} />
+          <meshStandardMaterial attach='material-5' color={look.color} />
         </mesh>
       </group>
+
+      {/* drop shadow on the paper behind the book, fades while it is picked */}
+      <mesh position={[home + 0.05, -BASE_H / 2 + H / 2 - 0.03, -W / 2 - 0.05]} renderOrder={-1}>
+        <planeGeometry args={[(T + 0.2) * 1.15, H * 1.12]} />
+        <meshBasicMaterial ref={shadowMat} map={shadowTexture()} transparent depthWrite={false} />
+      </mesh>
 
       {/* callout under the shelf: leader line, number and title */}
       <group position={[home, -BASE_H / 2 - 0.12, 0]} onClick={select}>
@@ -311,6 +376,9 @@ function Scene({ books, state, onHover, onSelect }) {
 
   return (
     <>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[2.5, 4, 6]} intensity={0.95} />
+      <directionalLight position={[-3, 1, 4]} intensity={0.3} />
       <Shelf span={layout.visW} />
       <Dimension from={first} to={last} text={`${books.length} VOLUMES · ${pages.toLocaleString('en')} PP`} />
       {books.map((book, i) => (
@@ -331,7 +399,7 @@ function Scene({ books, state, onHover, onSelect }) {
 }
 
 /**
- * The bookshelf as a blueprint drawing. `selected` (index or null) is owned by
+ * The bookshelf on a technical drawing. `selected` (index or null) is owned by
  * the page so the HTML panel and list stay in sync with the scene.
  */
 const ShelfCanvas = ({ books, selected, hovered, onHover, onSelect, onClose, active, reducedMotion }) => {

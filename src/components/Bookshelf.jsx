@@ -62,26 +62,26 @@ const Bookshelf = () => {
       <motion.div
         ref={wrap}
         variants={fadeIn('up', 'spring', 0.15, 0.75)}
-        className='blueprint relative mt-8 w-screen ml-[calc(50%-50vw)] border-y border-[#cfe2ff]/20 overflow-hidden'
+        className='blueprint relative mt-8 w-screen ml-[calc(50%-50vw)] border-y border-[#2f5bd3]/20 overflow-hidden'
       >
         <div className='relative h-[330px] sm:h-[340px] lg:h-[380px]'>
         {/* drawing frame and title block */}
-        <div aria-hidden className='pointer-events-none absolute inset-x-3 top-3 bottom-0 sm:inset-x-5 sm:top-5 border border-[#cfe2ff]/25' />
-        <p aria-hidden className='pointer-events-none absolute left-6 top-5 sm:left-9 sm:top-8 code-font text-[10px] sm:text-[11px] tracking-[0.18em] text-[#cfe2ff]/70'>
+        <div aria-hidden className='pointer-events-none absolute inset-x-3 top-3 bottom-0 sm:inset-x-5 sm:top-5 border border-[#2f5bd3]/25' />
+        <p aria-hidden className='pointer-events-none absolute left-6 top-5 sm:left-9 sm:top-8 code-font text-[10px] sm:text-[11px] tracking-[0.18em] text-[#2f5bd3]/70'>
           FIG. 01 — READING LIST · SPINE ELEVATION
         </p>
         <div
           aria-hidden
-          className='pointer-events-none absolute right-3 top-3 sm:right-5 sm:top-5 hidden lg:grid grid-cols-[auto_auto] border-l border-b border-[#cfe2ff]/25 code-font text-[10px] tracking-[0.14em] text-[#cfe2ff]/70'
+          className='pointer-events-none absolute right-3 top-3 sm:right-5 sm:top-5 hidden lg:grid grid-cols-[auto_auto] border-l border-b border-[#2f5bd3]/25 code-font text-[10px] tracking-[0.14em] text-[#2f5bd3]/70'
         >
-          <span className='px-3 py-1.5 border-r border-b border-[#cfe2ff]/25'>DWG KG-SHELF-01</span>
-          <span className='px-3 py-1.5 border-b border-[#cfe2ff]/25'>REV C</span>
-          <span className='px-3 py-1.5 border-r border-[#cfe2ff]/25'>SCALE NTS</span>
+          <span className='px-3 py-1.5 border-r border-b border-[#2f5bd3]/25'>DWG KG-SHELF-01</span>
+          <span className='px-3 py-1.5 border-b border-[#2f5bd3]/25'>REV C</span>
+          <span className='px-3 py-1.5 border-r border-[#2f5bd3]/25'>SCALE NTS</span>
           <span className='px-3 py-1.5'>SHEET 1/1</span>
         </div>
 
           {near && (
-            <Suspense fallback={<div className='h-full grid place-items-center code-font text-[#cfe2ff]/70 text-[12px] tracking-[0.18em]'>DRAWING…</div>}>
+            <Suspense fallback={<div className='h-full grid place-items-center code-font text-[#2f5bd3]/70 text-[12px] tracking-[0.18em]'>DRAWING…</div>}>
               <ShelfCanvas
                 books={books}
                 selected={selected}
@@ -108,28 +108,28 @@ const Bookshelf = () => {
               exit={{ opacity: 0, y: 12, transition: { duration: 0.2 } }}
               className={`lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:w-[330px] ${
                 selected >= books.length / 2 ? 'lg:left-[7%]' : 'lg:right-[7%]'
-              } mx-4 mb-4 lg:m-0 border border-[#cfe2ff]/35 bg-[#0b1c38]/90 backdrop-blur p-5`}
+              } mx-4 mb-4 lg:m-0 border border-[#2f5bd3]/40 bg-white/95 backdrop-blur shadow-[0_10px_30px_rgba(47,91,211,0.15)] p-5`}
             >
-              <p className='code-font text-[11px] tracking-[0.16em] text-[#cfe2ff]/70'>
+              <p className='code-font text-[11px] tracking-[0.16em] text-[#2f5bd3]/70'>
                 {String(selected + 1).padStart(2, '0')} / {[book.year, book.pages && `${book.pages} PP`].filter(Boolean).join(' · ')}
               </p>
-              <h3 className='mt-2 text-white text-[22px] font-black leading-tight'>{book.title}</h3>
-              <p className='mt-1 text-[#cfe2ff]/75 text-[14px]'>{book.author}</p>
-              {book.note && <p className='mt-3 text-white/85 text-[14px] leading-[23px]'>{book.note}</p>}
+              <h3 className='mt-2 text-[#0b1530] text-[22px] font-black leading-tight'>{book.title}</h3>
+              <p className='mt-1 text-[#2f5bd3]/75 text-[14px]'>{book.author}</p>
+              {book.note && <p className='mt-3 text-[#0b1530]/80 text-[14px] leading-[23px]'>{book.note}</p>}
               <div className='mt-4 flex flex-wrap gap-2'>
                 {book.openLibrary && (
                   <a
                     href={book.openLibrary}
                     target='_blank'
                     rel='noreferrer'
-                    className='code-font bg-[#cfe2ff] px-3 py-1.5 text-[12px] font-semibold text-[#0b1c38] hover:bg-white transition-colors'
+                    className='code-font bg-[#2f5bd3] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#2448ad] transition-colors'
                   >
                     ABOUT THIS BOOK ↗
                   </a>
                 )}
                 <button
                   onClick={() => setSelected(null)}
-                  className='code-font border border-[#cfe2ff]/40 px-3 py-1.5 text-[12px] text-[#cfe2ff] hover:border-[#cfe2ff] transition-colors'
+                  className='code-font border border-[#2f5bd3]/40 px-3 py-1.5 text-[12px] text-[#2f5bd3] hover:border-[#2f5bd3] transition-colors'
                 >
                   CLOSE · ESC
                 </button>
@@ -139,7 +139,7 @@ const Bookshelf = () => {
         </AnimatePresence>
 
         {/* the same books as buttons: keyboard, screen readers and a quick picker on phones */}
-        <ul className='relative flex flex-wrap justify-center gap-2 border-t border-[#cfe2ff]/20 px-4 py-3'>
+        <ul className='relative flex flex-wrap justify-center gap-2 border-t border-[#2f5bd3]/20 px-4 py-3'>
           {books.map((b, i) => (
             <li key={b.slug}>
               <button
@@ -149,8 +149,8 @@ const Bookshelf = () => {
                 aria-pressed={selected === i}
                 className={`code-font border px-2.5 py-1 text-[11px] tracking-[0.06em] transition-colors ${
                   selected === i
-                    ? 'border-[#cfe2ff] bg-[#cfe2ff] text-[#0b1c38]'
-                    : 'border-[#cfe2ff]/25 text-[#cfe2ff]/85 hover:border-[#cfe2ff]/70'
+                    ? 'border-[#2f5bd3] bg-[#2f5bd3] text-white'
+                    : 'border-[#2f5bd3]/25 text-[#2f5bd3] hover:border-[#2f5bd3]/70'
                 }`}
               >
                 <span className='opacity-60'>{String(i + 1).padStart(2, '0')}</span> {b.title}

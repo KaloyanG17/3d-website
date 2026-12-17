@@ -12,7 +12,7 @@ const fallbackFor = (name) => fallbackProjects[PORTFOLIO_REPOS.indexOf(name)];
 // The hand-written list is shown while loading, and if GitHub can't be
 // reached (e.g. its 60 requests/hour limit for visitors).
 
-const CACHE_KEY = "portfolio-projects-v6";
+const CACHE_KEY = "portfolio-projects-v7";
 const CACHE_MS = 60 * 60 * 1000;
 const TAG_COLORS = ["blue-text-gradient", "green-text-gradient", "pink-text-gradient"];
 

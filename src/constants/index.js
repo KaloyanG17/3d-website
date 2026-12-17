@@ -316,7 +316,7 @@ import {
      name: "Simulated Motorsport",
      kind: "Dissertation",
      description:
-       "My BSc dissertation: a 3D race in the browser where 20 AI cars steer themselves with YUKA and a Brain.js neural network decides tyres and pit stops.",
+       "My BSc dissertation, rebuilt: a 3D race where 20 AI cars take their own lines, slipstream and overtake, and a Brain.js neural network calls every pit stop and tyre. A TV-style timing tower, track map and strategy feed let you follow it all.",
      tags: ["Three.js", "JavaScript", "Neural Networks"],
      image: simulatedMotorsport,
    },
